@@ -12,9 +12,7 @@ void init_inventory(inventory *inv, int capacity){
   inv->count = 0;
   inv->capacity = capacity;
 }
-int add_item_to_inventory(inventory *inv,
-char **grid, int player_x. int player_y, const
-char *name, char symbol){
+int add_item_to_inventory(inventory *inv, char **grid, int player_x. int player_y, const char *name, char symbol){
  ItemNode *new_node;
  ItemNode *current;
  char dropped_symbol;
