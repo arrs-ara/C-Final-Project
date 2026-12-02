@@ -22,3 +22,9 @@ void parse_map(const char *map_filename, char ***grid, int *total_rows, int *tot
     int c;
     char **temp_grid;
 
+    file = fopen(map_filename, "r");
+    if (file == NULL) {
+        fprintf(stderr, "Error: Could not open map file %s\n", map_filename);
+        exit(1);
+    }
+
