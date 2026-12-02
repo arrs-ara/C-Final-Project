@@ -61,3 +61,13 @@ void parse_map(const char *map_filename, char ***grid, int *total_rows, int *tot
         temp_grid[r] = (char *)MALLOC(max_cols * sizeof(char));
     }
 
+    rewind(file);
+
+    r = 0;
+    while (fgets(buffer, sizeof(buffer), file) != NULL && r < rows) {
+        if (is_separator(buffer)) {
+            break;
+        }
+        if (is_comment_or_empty(buffer)) {
+            continue;
+        }
