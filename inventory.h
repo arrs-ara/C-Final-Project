@@ -3,10 +3,10 @@
 
 #include "memory_tracker.h"
 
-typedef struct itemNode {
+typedef struct ItemNode {
    char item_name[30];
    char symbol;
-   struct itemNode *next;
+   struct ItemNode *next;
 } Inventory;
 
 void init_inventory(inventory *inv, int capacity);
