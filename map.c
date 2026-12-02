@@ -11,3 +11,14 @@ static int is_separator(const char *line) {
     }
     return 0;
 }
+
+void parse_map(const char *map_filename, char ***grid, int *total_rows, int *total_cols) {
+    FILE *file;
+    char buffer[256];
+    int rows;
+    int cols;
+    int max_cols;
+    int r;
+    int c;
+    char **temp_grid;
+
