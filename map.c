@@ -88,3 +88,12 @@ void parse_map(const char *map_filename, char ***grid, int *total_rows, int *tot
 void free_map(char **grid, int total_rows) {
     int r;
 
+   if (grid == NULL) {
+        return;
+    }
+
+    for (r = 0; r < total_rows; r++) {
+        FREE(grid[r]);
+    }
+    FREE(grid);
+}
