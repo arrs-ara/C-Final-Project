@@ -28,4 +28,39 @@ int process_movement(char **grid, int max_rows, int max_cols, int *player_x, int
         next_x++;
     }
 
-    
+    else{
+        return 0;
+    }
+
+    if(next_x < 0 || next_x >= max_cols || next_y < 0 || next_y >= max_rows){
+        return 0;
+    }
+
+    target_tile = grid[next_y][next_x];
+    if(target_tile == '#') {
+        return 0;
+    }
+     if(target_tile == 'M' || target_tile == 'E') {
+        *player_x = next_x;
+        *player_y = next_y;
+        return 2;
+    }
+
+    if(target_tile == '.') {
+        *player_x = next_x;
+        *player_y = next_y;
+        return 1;
+    }
+
+    return 0;
+
+
+}
+
+
+
+
+
+
+
+
