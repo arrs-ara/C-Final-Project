@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
-#inclide <string.h>
-#inclide "memory_tracker.h"
+#include <string.h>
+#include "memory_tracker.h"
 #include "map.h"
 
 
@@ -27,4 +27,16 @@ void parse_map(const char *map_filename, char ***grid, int *total_rows, int *tot
         fprintf(stderr, "Error: Could not open map file %s\n", map_filename);
         exit(1);
     }
+
+  rows = 0;
+    max_cols = 0;
+
+
+    while (fgets(buffer, sizeof(buffer), file) != NULL) {
+        if (is_separator(buffer)) {
+            break;
+        }
+        if (is_comment_or_empty(buffer)) {
+            continue;
+        }
 
