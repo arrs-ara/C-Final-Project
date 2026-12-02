@@ -40,3 +40,24 @@ void parse_map(const char *map_filename, char ***grid, int *total_rows, int *tot
             continue;
         }
 
+
+        cols = 0;
+        while (buffer[cols] != '\0' && buffer[cols] != '\n' && buffer[cols] != '\r') {
+            cols++;
+        }
+
+        if (cols > max_cols) {
+            max_cols = cols;
+        }
+        rows++;
+    }
+
+    *total_rows = rows;
+    *total_cols = max_cols;
+
+
+    temp_grid = (char **)MALLOC(rows * sizeof(char *));
+    for (r = 0; r < rows; r++) {
+        temp_grid[r] = (char *)MALLOC(max_cols * sizeof(char));
+    }
+
