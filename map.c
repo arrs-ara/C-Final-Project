@@ -71,3 +71,20 @@ void parse_map(const char *map_filename, char ***grid, int *total_rows, int *tot
         if (is_comment_or_empty(buffer)) {
             continue;
         }
+ for (c = 0; c < max_cols; c++) {
+            if (buffer[c] != '\n' && buffer[c] != '\r' && buffer[c] != '\0') {
+                temp_grid[r][c] = buffer[c];
+            } else {
+                temp_grid[r][c] = ' ';
+            }
+        }
+        r++;
+    }
+
+    fclose(file);
+    *grid = temp_grid;
+}
+
+void free_map(char **grid, int total_rows) {
+    int r;
+
