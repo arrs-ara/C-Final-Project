@@ -47,5 +47,25 @@ int add_itemm_to_inventory(Inventory *inv, char **grid, int player_x, int player
           current->next = new_node;
       }
       inv->count++;
-      return1;
+      return 1;
 }
+
+void free_inventory(Inventory *inv) {
+      ItemNode *current;
+      ItemNode *next_node;
+
+      if (inv == NULL) {
+          return;
+      }
+      current = inv->head;
+      while (current != NULL) {
+      next_node = current->next;
+      FREE(current);
+      current = next_node;
+      }
+
+      inv->head = NULL;
+      INV->count =0;
+}
+
+       
