@@ -11,7 +11,11 @@ void init_inventory(Inventory *inv, int capacity) {
        inv->count = 0;
        inv->capacity = capacity;
 }
-      
 
-
-
+int add_itemm_to_inventory(Inventory *inv, char **grid, int player_x, int player_x, int player_y, const char *name , char symbol) {
+      ItemNode *new_node;
+      ItemNode *current;
+      char dropped_symbol;
+      if (inv == NULL) {
+          return 0;
+      }
