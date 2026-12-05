@@ -25,5 +25,15 @@ int add_itemm_to_inventory(Inventory *inv, char **grid, int player_x, int player
       new_node->item_name[sizeof(new_node_>item_name) - 1] = '\0';
       new_node->symbol = symbol;
       new_node->next = NULL;
+      if (inv->count >= inv->capacity) {
+          ItemNode *old_head;
 
-  
+          old_head =inv->head;
+          dropped_symbol = old_head->symbol;
+          grid[player_y][player_x] = dropped_symbol;
+          printf("\n[INVENTORY LOG] Inventory full! Map-Squeezing triggered: Dropped '%s' (%c) onto the map.\n",
+                 old_head->item_name, dropped_symbol);
+          inv->head = old_head->next;
+          FREE(old_head);
+          inv->count--;
+      }
