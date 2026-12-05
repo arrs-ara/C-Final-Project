@@ -19,3 +19,11 @@ int add_itemm_to_inventory(Inventory *inv, char **grid, int player_x, int player
       if (inv == NULL) {
           return 0;
       }
+
+      new_node = (ItemNode *)MALLOC(sizeof(ItemNode));
+      strncpy(new_node->item_name, name, sizeof(new_node->item_name) - 1);
+      new_node->item_name[sizeof(new_node_>item_name) - 1] = '\0';
+      new_node->symbol = symbol;
+      new_node->next = NULL;
+
+  
