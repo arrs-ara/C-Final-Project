@@ -37,3 +37,15 @@ int add_itemm_to_inventory(Inventory *inv, char **grid, int player_x, int player
           FREE(old_head);
           inv->count--;
       }
+      if (inv->head == NULL) {
+          inv->head = new_node;
+      } else {
+          current = inv->head;
+          while (current->next!= NULL) {
+             current = current->next;
+          } 
+          current->next = new_node;
+      }
+      inv->count++;
+      return1;
+}
