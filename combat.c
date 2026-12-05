@@ -2,7 +2,7 @@
 #include "memory_tracker.h"
 #include "combat.h"
 
-void init_player(PLayer *p, int hp, int max_hp, int atk; int def){
+void init_player(Player *p, int hp, int max_hp, int atk, int def){
   if(p == NULL){
     return;
   }
