@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include "memory_tracker.h"
 #include "map.h"
 #include "engine.h"
@@ -7,11 +8,93 @@
 #include "inventory.h"
 
 static void clear_screen(void) {
-    #if(_WIN32 || _WIN64)
+    #if defined(_WIN32) || defined(_WIN64)
         system("cls");
     #else
         system("clear");
     #endif
+}
+
+static void find_player_start(char **grid, int total_rows, int total_cols,
+                              int *player_x, int *player_y) {
+    int r;
+    int c;
+    for (r = 0; r < total_rows; r++) {
+        for (c = 0; c < total_cols; c++) {
+            if (grid[r][c] == 'P') {
+                *player_x = c;
+                *player_y = r;
+                grid[r][c] = '.';
+                return;
+            }
+        }
+    }
+    *player_x = 1;
+    *player_y = 1;
+    if (*player_y >= total_rows) {
+        *player_y = 0;
+    }
+    if (*player_x >= total_cols) {
+        *player_x = 0;
+    }
+}
+
+static void render_ui(const Player *player, char **grid, int total_rows, int total_cols,
+                      int player_x, int player_y, const Inventory *inv,
+                      const char *last_log, int has_log) {
+    int r;
+    int c;
+    int idx;
+    const ItemNode *curr;
+
+    clear_screen();
+    printf("==================================================\n");
+    printf("TERMINAL DUNGEON\n");
+    printf("LEVEL 1\n");
+    printf("==================================================\n");
+    printf("[STATUS] HP: %d/%d | ATK: %d | DEF: %d\n",
+           player->hp, player->max_hp, player->atk, player->def);
+    printf("--------------------------------------------------\n");
+    printf("[MAP]\n");
+
+    for (r = 0; r < total_rows; r++) {
+        for (c = 0; c < total_cols; c++) {
+            if (r == player_y && c == player_x) {
+                putchar('P');
+            } else {
+                putchar(grid[r][c]);
+            }
+        }
+        if (r == 1) {
+            printf("   <-- P = Player");
+        } else if (r == 2) {
+            printf("   <-- S = Sword, E = Enemy, M = Magic Potion");
+        }
+        putchar('\n');
+    }
+
+    printf("--------------------------------------------------\n");
+    printf("[INVENTORY] (Capacity: %d/%d)\n", inv->count, inv->capacity);
+    if (inv->head == NULL) {
+        printf("(Empty)\n");
+    } else {
+        idx = 1;
+        curr = inv->head;
+        while (curr != NULL) {
+            printf("%d. %s\n", idx, curr->item_name);
+            curr = curr->next;
+            idx++;
+        }
+    }
+
+    printf("--------------------------------------------------\n");
+    if (has_log) {
+        printf("[LOG] %s\n\n", last_log);
+    }
+    printf("Controls: [W] Up, [S] Down, [A] Left, [D] Right\n");
+    printf("Action:   [I] Use Item, [Q] Quit\n\n");
+    printf("Enter command: ");
+    fflush(stdout);
 }
 
 int main(int argc, char *argv[]) {
@@ -20,107 +103,164 @@ int main(int argc, char *argv[]) {
     int total_cols;
     int player_x;
     int player_y;
-    int player_hp;
-    int player_max_hp;
-    int player_atk;
-    int player_def;
     int running;
+    int has_log;
+    int ch;
+    int extra;
+    int is_toxic;
+    int prev_hp;
+    int was_full;
     char input;
     int move_result;
-    char *map_filename;
+    int won_battle;
+    const char *map_filename;
+    char last_log[200];
+    char used_name[30];
+    char used_symbol;
+    char tile;
+    Player player;
+    Inventory inv;
 
     grid = NULL;
     total_rows = 0;
     total_cols = 0;
     player_x = 1;
     player_y = 1;
-    player_hp = 85;
-    player_max_hp = 100;
-    player_atk = 20;
-    player_def = 5;
     running = 1;
+    has_log = 0;
+    last_log[0] = '\0';
 
-
-      if (argc < 2) {
-        map_filename = "level_1_map_file.txt"; /* Default fallback map */
+    if (argc < 2) {
+        map_filename = "level_1_map_file.txt";
     } else {
         map_filename = argv[1];
     }
 
-    /* 2. Initialize Map */
     parse_map(map_filename, &grid, &total_rows, &total_cols);
+    find_player_start(grid, total_rows, total_cols, &player_x, &player_y);
+    init_player(&player, 85, 100, 20, 5);
+    init_inventory(&inv, MAX_INVENTORY_CAPACITY);
 
-    /* Place player 'P' on the initial coordinate if space is valid */
-    if (total_rows > 0 && total_cols > 0) {
-        grid[player_y][player_x] = 'P';
-    }
+    while (running) {
+        render_ui(&player, grid, total_rows, total_cols, player_x, player_y, &inv, last_log, has_log);
 
-     while (running) {
-        /* Clear screen and render UI */
-        clear_screen();
+        ch = getchar();
+        if (ch == EOF) {
+            running = 0;
+            continue;
+        }
 
-        printf("========================================\n");
-        printf("       TERMINAL DUNGEON - LEVEL 1       \n");
-        printf("========================================\n");
-        printf("[STATUS] HP: %d/%d | ATK: %d | DEF: %d\n", player_hp, player_max_hp, player_atk, player_def);
-        printf("----------------------------------------\n");
-
-        /* Render Map Grid */
-        printf("[MAP]\n");
-        {
-            int r;
-            int c;
-            for (r = 0; r < total_rows; r++) {
-                for (c = 0; c < total_cols; c++) {
-                    /* Temporarily render 'P' at current player coordinates */
-                    if (r == player_y && c == player_x) {
-                        putchar('P');
-                    } else {
-                        putchar(grid[r][c]);
-                    }
-                }
-                putchar('\n');
+        if (ch != '\n') {
+            extra = getchar();
+            while (extra != '\n' && extra != EOF) {
+                extra = getchar();
             }
         }
 
-        printf("----------------------------------------\n");
-        printf("[INVENTORY] (Capacity: 0/5)\n");
-        printf("(Inventory items list goes here)\n");
-        printf("----------------------------------------\n");
-        printf("Controls: [W] Up, [S] Down, [A] Left, [D] Right\n");
-        printf("Action:   [Q] Quit\n");
-        printf("\nEnter command: ");
+        if (ch == '\n' || ch == '\r') {
+            continue;
+        }
 
-        /* Read user input */
-        input = (char)getchar();
+        input = (char)ch;
+        has_log = 1;
 
-        /* Consume trailing newline character from input buffer */
-        while (getchar() != '\n');
-
-        /* Handle Quit command */
         if (input == 'q' || input == 'Q') {
             running = 0;
             continue;
         }
 
-        /* Process movement via engine.c */
+        if (input == 'i' || input == 'I') {
+            if (use_first_item(&inv, used_name, &used_symbol)) {
+                if (used_symbol == 'S') {
+                    equip_sword(&player, 15);
+                    sprintf(last_log, "Equipped %s. ATK increased to %d!", used_name, player.atk);
+                } else if (used_symbol == 'M') {
+                    prev_hp = player.hp;
+                    is_toxic = use_health_potion(&player, 25);
+                    if (is_toxic) {
+                        sprintf(last_log,
+                                "OVERHEAL TOXICITY! (%d + 25 > %d) Magic backfired! HP cut to %d/%d!",
+                                prev_hp, player.max_hp, player.hp, player.max_hp);
+                    } else {
+                        sprintf(last_log, "Used %s. Current HP: %d/%d",
+                                used_name, player.hp, player.max_hp);
+                    }
+                } else {
+                    sprintf(last_log, "Used %s.", used_name);
+                }
+            } else {
+                strcpy(last_log, "Inventory is empty.");
+            }
+            continue;
+        }
+
         move_result = process_movement(grid, total_rows, total_cols, &player_x, &player_y, input);
 
         if (move_result == 0) {
-            printf("\n[LOG] Path blocked!\n");
+            strcpy(last_log, "Path blocked.");
         } else if (move_result == 1) {
-            printf("\n[LOG] You moved successfully.\n");
+            if (input == 'd' || input == 'D') {
+                strcpy(last_log, "You moved East.");
+            } else if (input == 'a' || input == 'A') {
+                strcpy(last_log, "You moved West.");
+            } else if (input == 'w' || input == 'W') {
+                strcpy(last_log, "You moved North.");
+            } else if (input == 's' || input == 'S') {
+                strcpy(last_log, "You moved South.");
+            } else {
+                strcpy(last_log, "You moved successfully.");
+            }
         } else if (move_result == 2) {
-            printf("\n[LOG] Interacted with an item or enemy!\n");
+            tile = grid[player_y][player_x];
+            was_full = (inv.count >= inv.capacity) ? 1 : 0;
+            if (tile == 'S') {
+                if (add_item_to_inventory(&inv, grid, total_rows, total_cols,
+                                          player_x, player_y, "Iron Sword", 'S')) {
+                    if (!was_full) {
+                        grid[player_y][player_x] = '.';
+                        strcpy(last_log, "Picked up Iron Sword.");
+                    } else {
+                        strcpy(last_log, "Inventory full! Dropped oldest item and picked up Iron Sword.");
+                    }
+                }
+            } else if (tile == 'M') {
+                if (add_item_to_inventory(&inv, grid, total_rows, total_cols,
+                                          player_x, player_y, "Magic Potion", 'M')) {
+                    if (!was_full) {
+                        grid[player_y][player_x] = '.';
+                        strcpy(last_log, "Picked up Magic Potion.");
+                    } else {
+                        strcpy(last_log, "Inventory full! Dropped oldest item and picked up Magic Potion.");
+                    }
+                }
+            } else if (tile == 'E') {
+                won_battle = fight_enemy(&player, 30, 12);
+                if (won_battle) {
+                    grid[player_y][player_x] = '.';
+                    sprintf(last_log, "Defeated Enemy! (ATK: %d, HP: %d/%d)",
+                            player.atk, player.hp, player.max_hp);
+                } else if (player.hp <= 0) {
+                    running = 0;
+                    sprintf(last_log, "You were defeated by Enemy! HP: %d/%d",
+                            player.hp, player.max_hp);
+                } else {
+                    sprintf(last_log, "Enemy too strong (need ATK >= 30)! HP: %d/%d",
+                            player.hp, player.max_hp);
+                }
+            } else {
+                strcpy(last_log, "Interacted with tile.");
+            }
         }
     }
 
-    /* 4. Memory Cleanup Before Exit */
-    free_map(grid, total_rows);
+    if (player.hp <= 0 && has_log) {
+        render_ui(&player, grid, total_rows, total_cols, player_x, player_y, &inv, last_log, has_log);
+        printf("\nGAME OVER!\n");
+    }
 
-    /* Print memory tracking report to verify zero leaks */
+    free_inventory(&inv);
+    free_map(grid, total_rows);
     print_memory_report();
 
     return 0;
 }
-
