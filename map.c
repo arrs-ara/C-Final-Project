@@ -96,10 +96,10 @@ void parse_map(const char *map_filename, char ***grid, int *total_rows, int *tot
 
     r = 0;
     while (fgets(buffer, sizeof(buffer), file) != NULL && r < rows) {
-        if (is_separator(buffer)) {
+        if (is_separator_line(buffer)) {
             break;
         }
-        if (is_comment_or_empty(buffer)) {
+        if (is_ignored_line(buffer)) {
             continue;
         }
  for (c = 0; c < max_cols; c++) {
