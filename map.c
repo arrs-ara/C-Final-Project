@@ -5,6 +5,21 @@
 #include "map.h"
 
 
+static int is_ignored_line(const char *line) {
+    int i;
+    i = 0;
+    while (line[i] == ' ' || line[i] == '\t') {
+        i++;
+    }
+    if (line[i] == '\0' || line[i] == '\n' || line[i] == '\r') {
+        return 1;
+    }
+    if (line[i] == '#' && (line[i + 1] == ' ' || line[i + 1] == '\t' ||
+        line[i + 1] == '\0' || line[i + 1] == '\n' || line[i + 1] == '\r')) {
+        return 1;
+    }
+    return 0;
+}
 static int is_separator(const char *line) {
     if (line[0] == '=' && line[1] == '=' && line[2] == '=') {
         return 1;
