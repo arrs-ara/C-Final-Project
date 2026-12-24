@@ -77,13 +77,19 @@ void parse_map(const char *map_filename, char ***grid, int *total_rows, int *tot
         rows++;
     }
 
+   if (rows <= 0 || max_cols <= 0) {
+        fclose(file);
+        fprintf(stderr, "Error: Map file %s is empty or invalid.\n", map_filename);
+        exit(1);
+    }
+
     *total_rows = rows;
     *total_cols = max_cols;
 
 
     temp_grid = (char **)MALLOC(rows * sizeof(char *));
     for (r = 0; r < rows; r++) {
-        temp_grid[r] = (char *)MALLOC(max_cols * sizeof(char));
+   temp_grid[r] = (char *)MALLOC((size_t)max_cols * sizeof(char));
     }
 
     rewind(file);
