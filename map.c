@@ -20,13 +20,17 @@ static int is_ignored_line(const char *line) {
     }
     return 0;
 }
-static int is_separator(const char *line) {
-    if (line[0] == '=' && line[1] == '=' && line[2] == '=') {
+static int is_separator_line(const char *line) {
+    int i;
+    i = 0;
+    while (line[i] == ' ' || line[i] == '\t') {
+        i++;
+    }
+    if (line[i] == '=' && line[i + 1] == '=' && line[i + 2] == '=') {
         return 1;
     }
     return 0;
 }
-
 void parse_map(const char *map_filename, char ***grid, int *total_rows, int *total_cols) {
     FILE *file;
     char buffer[256];
