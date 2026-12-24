@@ -13,26 +13,48 @@ void init_player(Player *p, int hp, int max_hp, int atk, int def){
   p->def = def;
 }
 
-void use_health_potion(Player *p, int heal_value){
-  int potential_hp;
-  if(p == NULL){
-    return;
-  }
+int use_health_potion(Player *p, int heal_value) {
+    int potential_hp;
+    if (p == NULL) {
+        return 0;
+    }
 
-  potential_hp = p->hp + heal_value;
+    potential_hp = p->hp + heal_value;
 
-  if(potential_hp > p->max_hp){
+    if (potential_hp > p->max_hp) {
+        p->hp = potential_hp / 2;
+        return 1;
+    }
 
-    p->hp = p->hp/2;
-    printf("\n[COMBAT LOG] OVERHEAL TOXICITY TRIGGERED! The potion backfired! Current HP halved to %d.n", p->hp);
-  }
-
-  else{
     p->hp = potential_hp;
-    printf("\n[COMBAT LOG] You used a Health Potion. Restored %d HP. Current HP: %d/%d\n", heal_value, p->hp, p->max_hp);
-  }
+    return 0;
 }
 
+void equip_sword(Player *p, int atk_bonus) {
+    if (p == NULL) {
+        return;
+    }
+    p->atk += atk_bonus;
+}
 
+int fight_enemy(Player *p, int enemy_hp, int enemy_atk) {
+    int damage_taken;
+    if (p == NULL) {
+        return 0;
+    }
 
+    if (p->atk >= enemy_hp) {
+        return 1;
+    }
 
+    damage_taken = enemy_atk - p->def;
+    if (damage_taken < 1) {
+        damage_taken = 1;
+    }
+    p->hp -= damage_taken;
+    if (p->hp < 0) {
+        p->hp = 0;
+    }
+
+    return 0;
+}
