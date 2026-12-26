@@ -4,10 +4,9 @@
 #include "memory_tracker.h"
 #include "map.h"
 
-
 static int is_ignored_line(const char *line) {
     int i;
-    i = 0;
+
     while (line[i] == ' ' || line[i] == '\t') {
         i++;
     }
@@ -20,9 +19,10 @@ static int is_ignored_line(const char *line) {
     }
     return 0;
 }
+
 static int is_separator_line(const char *line) {
     int i;
-    i = 0;
+
     while (line[i] == ' ' || line[i] == '\t') {
         i++;
     }
@@ -31,14 +31,16 @@ static int is_separator_line(const char *line) {
     }
     return 0;
 }
+
 void parse_map(const char *map_filename, char ***grid, int *total_rows, int *total_cols) {
     FILE *file;
-    char buffer[256];
-    int rows;
+    char buffer[512];
+    int rows = 0;
     int cols;
-    int max_cols;
+    int max_cols = 0;
     int r;
     int c;
+    int prev
     char **temp_grid;
 
     
@@ -53,10 +55,6 @@ void parse_map(const char *map_filename, char ***grid, int *total_rows, int *tot
         exit(1);
     }
 
-  rows = 0;
-    max_cols = 0;
-
-
     while (fgets(buffer, sizeof(buffer), file) != NULL) {
         if (is_separator(buffer)) {
             break;
@@ -64,7 +62,6 @@ void parse_map(const char *map_filename, char ***grid, int *total_rows, int *tot
         if (is_comment_or_empty(buffer)) {
             continue;
         }
-
 
         cols = 0;
         while (buffer[cols] != '\0' && buffer[cols] != '\n' && buffer[cols] != '\r') {
