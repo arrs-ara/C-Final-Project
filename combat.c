@@ -2,15 +2,14 @@
 #include "memory_tracker.h"
 #include "combat.h"
 
-void init_player(Player *p, int hp, int max_hp, int atk, int def){
-  if(p == NULL){
-    return;
-  }
-
-  p->hp = hp;
-  p->max_hp = max_hp;
-  p->atk = atk;
-  p->def = def;
+void init_player(Player *p, int hp, int max_hp, int atk, int def) {
+    if (p == NULL) {
+        return;
+    }
+    p->hp = hp;
+    p->max_hp = max_hp;
+    p->atk = atk;
+    p->def = def;
 }
 
 int use_health_potion(Player *p, int heal_value) {

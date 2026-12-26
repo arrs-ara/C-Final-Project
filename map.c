@@ -6,7 +6,7 @@
 
 static int is_ignored_line(const char *line) {
     int i;
-
+    i = 0;
     while (line[i] == ' ' || line[i] == '\t') {
         i++;
     }
@@ -22,7 +22,7 @@ static int is_ignored_line(const char *line) {
 
 static int is_separator_line(const char *line) {
     int i;
-
+    i = 0;
     while (line[i] == ' ' || line[i] == '\t') {
         i++;
     }
@@ -35,15 +35,13 @@ static int is_separator_line(const char *line) {
 void parse_map(const char *map_filename, char ***grid, int *total_rows, int *total_cols) {
     FILE *file;
     char buffer[512];
-    int rows = 0;
+    int rows;
     int cols;
-    int max_cols = 0;
+    int max_cols;
     int r;
     int c;
-    int prev
     char **temp_grid;
 
-    
     if (map_filename == NULL || grid == NULL || total_rows == NULL || total_cols == NULL) {
         fprintf(stderr, "Error: Invalid map parameters.\n");
         exit(1);
@@ -55,11 +53,14 @@ void parse_map(const char *map_filename, char ***grid, int *total_rows, int *tot
         exit(1);
     }
 
+    rows = 0;
+    max_cols = 0;
+
     while (fgets(buffer, sizeof(buffer), file) != NULL) {
-        if (is_separator(buffer)) {
+        if (is_separator_line(buffer)) {
             break;
         }
-        if (is_comment_or_empty(buffer)) {
+        if (is_ignored_line(buffer)) {
             continue;
         }
 
@@ -67,14 +68,13 @@ void parse_map(const char *map_filename, char ***grid, int *total_rows, int *tot
         while (buffer[cols] != '\0' && buffer[cols] != '\n' && buffer[cols] != '\r') {
             cols++;
         }
-
         if (cols > max_cols) {
             max_cols = cols;
         }
         rows++;
     }
 
-   if (rows <= 0 || max_cols <= 0) {
+    if (rows <= 0 || max_cols <= 0) {
         fclose(file);
         fprintf(stderr, "Error: Map file %s is empty or invalid.\n", map_filename);
         exit(1);
@@ -83,14 +83,12 @@ void parse_map(const char *map_filename, char ***grid, int *total_rows, int *tot
     *total_rows = rows;
     *total_cols = max_cols;
 
-
-    temp_grid = (char **)MALLOC(rows * sizeof(char *));
+    temp_grid = (char **)MALLOC((size_t)rows * sizeof(char *));
     for (r = 0; r < rows; r++) {
-   temp_grid[r] = (char *)MALLOC((size_t)max_cols * sizeof(char));
+        temp_grid[r] = (char *)MALLOC((size_t)max_cols * sizeof(char));
     }
 
     rewind(file);
-
     r = 0;
     while (fgets(buffer, sizeof(buffer), file) != NULL && r < rows) {
         if (is_separator_line(buffer)) {
@@ -99,11 +97,11 @@ void parse_map(const char *map_filename, char ***grid, int *total_rows, int *tot
         if (is_ignored_line(buffer)) {
             continue;
         }
- for (c = 0; c < max_cols; c++) {
+        for (c = 0; c < max_cols; c++) {
             if (buffer[c] != '\n' && buffer[c] != '\r' && buffer[c] != '\0') {
                 temp_grid[r][c] = buffer[c];
             } else {
-                temp_grid[r][c] = ' ';
+                temp_grid[r][c] = '.';
             }
         }
         r++;
@@ -115,11 +113,9 @@ void parse_map(const char *map_filename, char ***grid, int *total_rows, int *tot
 
 void free_map(char **grid, int total_rows) {
     int r;
-
-   if (grid == NULL) {
+    if (grid == NULL) {
         return;
     }
-
     for (r = 0; r < total_rows; r++) {
         FREE(grid[r]);
     }

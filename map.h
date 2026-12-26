@@ -3,9 +3,7 @@
 
 #include "memory_tracker.h"
 
-
 void parse_map(const char *map_filename, char ***grid, int *total_rows, int *total_cols);
 void free_map(char **grid, int total_rows);
 
 #endif
-

@@ -7,12 +7,36 @@
 #include "combat.h"
 #include "inventory.h"
 
+#define ANSI_RESET  "\033[0m"
+#define ANSI_RED    "\033[1;31m"
+#define ANSI_GREEN  "\033[1;32m"
+#define ANSI_YELLOW "\033[1;33m"
+#define ANSI_MAG    "\033[1;35m"
+#define ANSI_CYAN   "\033[1;36m"
+#define ANSI_GRAY   "\033[0;90m"
+
 static void clear_screen(void) {
-    #if defined(_WIN32) || defined(_WIN64)
-        system("cls");
-    #else
-        system("clear");
-    #endif
+#if defined(_WIN32) || defined(_WIN64)
+    system("cls");
+#else
+    system("clear");
+#endif
+}
+
+static void put_colored_tile(char ch) {
+    if (ch == 'P') {
+        printf("%s%c%s", ANSI_CYAN, ch, ANSI_RESET);
+    } else if (ch == '#') {
+        printf("%s%c%s", ANSI_GREEN, ch, ANSI_RESET);
+    } else if (ch == 'S') {
+        printf("%s%c%s", ANSI_YELLOW, ch, ANSI_RESET);
+    } else if (ch == 'M') {
+        printf("%s%c%s", ANSI_MAG, ch, ANSI_RESET);
+    } else if (ch == 'E') {
+        printf("%s%c%s", ANSI_RED, ch, ANSI_RESET);
+    } else {
+        putchar(ch);
+    }
 }
 
 static void find_player_start(char **grid, int total_rows, int total_cols,
@@ -60,15 +84,23 @@ static void render_ui(const Player *player, char **grid, int total_rows, int tot
     for (r = 0; r < total_rows; r++) {
         for (c = 0; c < total_cols; c++) {
             if (r == player_y && c == player_x) {
-                putchar('P');
+                put_colored_tile('P');
             } else {
-                putchar(grid[r][c]);
+                put_colored_tile(grid[r][c]);
             }
         }
         if (r == 1) {
-            printf("   <-- P = Player");
+            printf("   <-- ");
+            put_colored_tile('P');
+            printf(" = Player");
         } else if (r == 2) {
-            printf("   <-- S = Sword, E = Enemy, M = Magic Potion");
+            printf("   <-- ");
+            put_colored_tile('S');
+            printf(" = Sword, ");
+            put_colored_tile('E');
+            printf(" = Enemy, ");
+            put_colored_tile('M');
+            printf(" = Magic Potion");
         }
         putchar('\n');
     }
@@ -89,7 +121,17 @@ static void render_ui(const Player *player, char **grid, int total_rows, int tot
 
     printf("--------------------------------------------------\n");
     if (has_log) {
-        printf("[LOG] %s\n\n", last_log);
+        if (strstr(last_log, "OVERHEAL TOXICITY") != NULL ||
+            strstr(last_log, "defeated") != NULL ||
+            strstr(last_log, "blocked") != NULL) {
+            printf("[LOG] %s%s%s\n\n", ANSI_RED, last_log, ANSI_RESET);
+        } else if (strstr(last_log, "Defeated Enemy") != NULL ||
+                   strstr(last_log, "Equipped") != NULL ||
+                   strstr(last_log, "Used") != NULL) {
+            printf("[LOG] %s%s%s\n\n", ANSI_GREEN, last_log, ANSI_RESET);
+        } else {
+            printf("[LOG] %s%s%s\n\n", ANSI_YELLOW, last_log, ANSI_RESET);
+        }
     }
     printf("Controls: [W] Up, [S] Down, [A] Left, [D] Right\n");
     printf("Action:   [I] Use Item, [Q] Quit\n\n");
@@ -118,6 +160,8 @@ int main(int argc, char *argv[]) {
     char used_name[30];
     char used_symbol;
     char tile;
+    char squeezed_name[30];
+    char squeezed_symbol;
     Player player;
     Inventory inv;
 
@@ -215,22 +259,30 @@ int main(int argc, char *argv[]) {
             was_full = (inv.count >= inv.capacity) ? 1 : 0;
             if (tile == 'S') {
                 if (add_item_to_inventory(&inv, grid, total_rows, total_cols,
-                                          player_x, player_y, "Iron Sword", 'S')) {
+                                          player_x, player_y, "Iron Sword", 'S',
+                                          squeezed_name, sizeof(squeezed_name),
+                                          &squeezed_symbol)) {
+                    grid[player_y][player_x] = '.';
                     if (!was_full) {
-                        grid[player_y][player_x] = '.';
                         strcpy(last_log, "Picked up Iron Sword.");
                     } else {
-                        strcpy(last_log, "Inventory full! Dropped oldest item and picked up Iron Sword.");
+                        sprintf(last_log,
+                                "Inventory full! Squeezed %s (%c) to map & picked up Iron Sword.",
+                                squeezed_name, squeezed_symbol);
                     }
                 }
             } else if (tile == 'M') {
                 if (add_item_to_inventory(&inv, grid, total_rows, total_cols,
-                                          player_x, player_y, "Magic Potion", 'M')) {
+                                          player_x, player_y, "Magic Potion", 'M',
+                                          squeezed_name, sizeof(squeezed_name),
+                                          &squeezed_symbol)) {
+                    grid[player_y][player_x] = '.';
                     if (!was_full) {
-                        grid[player_y][player_x] = '.';
                         strcpy(last_log, "Picked up Magic Potion.");
                     } else {
-                        strcpy(last_log, "Inventory full! Dropped oldest item and picked up Magic Potion.");
+                        sprintf(last_log,
+                                "Inventory full! Squeezed %s (%c) to map & picked up Magic Potion.",
+                                squeezed_name, squeezed_symbol);
                     }
                 }
             } else if (tile == 'E') {
@@ -255,7 +307,7 @@ int main(int argc, char *argv[]) {
 
     if (player.hp <= 0 && has_log) {
         render_ui(&player, grid, total_rows, total_cols, player_x, player_y, &inv, last_log, has_log);
-        printf("\nGAME OVER!\n");
+        printf("\n%sGAME OVER!%s\n", ANSI_RED, ANSI_RESET);
     }
 
     free_inventory(&inv);
