@@ -58,7 +58,26 @@ int add_item_to_inventory(Inventory *inv, char **grid, int max_rows, int max_col
       inv->count++;
       return 1;
 }
-
+int use_first_item(Inventory *inv, char *out_name, char *out_symbol) {
+      ItemNode *old_head;
+      if (inv == NULL || inv->|| NULL) {
+            return 0:
+      }
+      old_head = inv->head;
+      if (out_name !=NULL) {
+          strncpy(out_name, old_head->item_name, 29);
+          out_name[29] = '\0';
+      }
+      if (out_symbol !=NULL) {
+            *out_symbol = old_head->symbol;
+      }
+      inv->head = old_head->next;
+      FREE(old_head);
+      inv->count--;
+      return 1;
+}
+                  
+      
 void free_inventory(Inventory *inv) {
       ItemNode *current;
       ItemNode *next_node;
@@ -68,13 +87,13 @@ void free_inventory(Inventory *inv) {
       }
       current = inv->head;
       while (current != NULL) {
-      next_node = current->next;
-      FREE(current);
-      current = next_node;
+       next_node = current->next;
+       FREE(current);
+       current = next_node;
       }
 
       inv->head = NULL;
-      INV->count =0;
+      inv->count =0;
 }
 
        
