@@ -3,6 +3,8 @@
 
 #include "memory_tracker.h"
 
+#define MAX_INVENTORY_CAPACITY 5
+
 typedef struct ItemNode {
    char item_name[30];
    char symbol;
@@ -10,7 +12,8 @@ typedef struct ItemNode {
 } ItemNode;
 
 
- typedef struct Inventory {
+ 
+typedef struct Inventory {
    ItemNode *head;
    int count;
    int capacity;
