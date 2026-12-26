@@ -9,20 +9,28 @@ void init_inventory(Inventory *inv, int capacity) {
       }
        inv->head = NULL;
        inv->count = 0;
-       inv->capacity = capacity;
-}
+       if (capacity <= 0 || capacity > MAX_INVENTORY_CAPACITY) {
+             inv->capacity = MAX_INVENTORY_CAPACITY;
+       } else {
+             inv->capacity = capacity;
+       }
+}      
 
-int add_item_to_inventory(Inventory *inv, char **grid, int player_x, int player_y, const char *name , char symbol) {
+int add_item_to_inventory(Inventory *inv, char **grid, int max_rows, int max_cols, int player_x, int player_y, const char *name , char symbol) {
       ItemNode *new_node;
       ItemNode *current;
+      ItemNode *old_head;
       char dropped_symbol;
-      if (inv == NULL) {
+      if (inv == NULL || name == NULL) {
           return 0;
       }
 
       new_node = (ItemNode *)MALLOC(sizeof(ItemNode));
+      if (new_node == NULL) {
+            return 0;
+      }
       strncpy(new_node->item_name, name, sizeof(new_node->item_name) - 1);
-      new_node->item_name[sizeof(new_node_>item_name) - 1] = '\0';
+      new_node->item_name[sizeof(new_node->item_name) - 1] = '\0';
       new_node->symbol = symbol;
       new_node->next = NULL;
       if (inv->count >= inv->capacity) {
