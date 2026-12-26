@@ -38,7 +38,7 @@ int add_item_to_inventory(Inventory *inv, char **grid, int max_rows, int max_col
           dropped_symbol = old_head->symbol;
           if (grid != NULL && player_y < max_rows &&
                 player_x >= 0 && player_x < max_cols) {
-                if (grid[player_y) !=NULL) {
+                if (grid[player_y] !=NULL) {
                     grid[player_y][player_x] = dropped_symbol;
                 }
          
