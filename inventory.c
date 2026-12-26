@@ -61,7 +61,7 @@ int add_item_to_inventory(Inventory *inv, char **grid, int max_rows, int max_col
 int use_first_item(Inventory *inv, char *out_name, char *out_symbol) {
       ItemNode *old_head;
       if (inv == NULL || inv->|| NULL) {
-            return 0:
+            return 0;
       }
       old_head = inv->head;
       if (out_name !=NULL) {
