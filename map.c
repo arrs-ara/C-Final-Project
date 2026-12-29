@@ -4,7 +4,7 @@
 #include "memory_tracker.h"
 #include "map.h"
 
-static int is_ignored_line(const char *line) {
+static int is_ignored_line(const char *line) {              
     int i;
     i = 0;
     while (line[i] == ' ' || line[i] == '\t') {
